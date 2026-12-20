@@ -55,20 +55,33 @@ const PERSONAL_PROJECTS = [
   },
 ];
 
-/* Side projects: small things built for fun, each linked to its public repo.
-   `play` is a live GitHub Pages build; `image` is a screenshot in /public. */
+/* Side projects: small things built for fun, linked to a public repo, a live
+   site, or both. `play` is a live GitHub Pages build; `image` is a screenshot
+   in /public. */
 type SideProject = {
   title: string;
   status: string;
   desc: string;
   tools: string[];
-  repo: string;
+  repo?: string;
   play?: string;
+  visit?: { href: string; label: string };
   image?: { src: string; alt: string };
   extra?: { label: string; href: string };
 };
 
 const SIDE_PROJECTS: SideProject[] = [
+  {
+    title: 'Dovsky: gallery site with back-office',
+    status: 'Live · dovsky.com',
+    desc: "An artist's gallery and shop front, with a password-protected back-office behind it. The public site serves a filterable gallery split into available and sold work, a lightbox with an inquiry form, art-form and about pages, an event page with an RSVP counter, and a print-ready A4 flyer. The admin edits paintings, page copy, event details and the flyer without touching code. Content lives in Firestore and Storage, and every merge to main deploys to Firebase Hosting.",
+    tools: ['React', 'TypeScript', 'Vite', 'Firebase', 'Firestore'],
+    visit: { href: 'https://dovsky.com', label: 'Visit dovsky.com ↗' },
+    image: {
+      src: '/dovsky.webp',
+      alt: 'The Dovsky gallery page: a row of large oil paintings with titles, sizes and prices.',
+    },
+  },
   {
     title: 'Babelon',
     status: 'Complete · built in a day',
@@ -503,7 +516,7 @@ export default function Home() {
             <article className="side-card" key={p.title}>
               {p.image && (
                 <a
-                  href={p.play ?? p.repo}
+                  href={p.play ?? p.visit?.href ?? p.repo}
                   target="_blank"
                   rel="noreferrer"
                   className="side-shot"
@@ -528,14 +541,26 @@ export default function Home() {
                       Play in browser ↗
                     </a>
                   )}
-                  <a
-                    href={p.repo}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={p.play ? 'btn btn-outline' : 'btn btn-primary'}
-                  >
-                    GitHub
-                  </a>
+                  {p.visit && (
+                    <a
+                      href={p.visit.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={p.play || p.repo ? 'btn btn-outline' : 'btn btn-primary'}
+                    >
+                      {p.visit.label}
+                    </a>
+                  )}
+                  {p.repo && (
+                    <a
+                      href={p.repo}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={p.play ? 'btn btn-outline' : 'btn btn-primary'}
+                    >
+                      GitHub
+                    </a>
+                  )}
                   {p.extra && (
                     <a href={p.extra.href} target="_blank" rel="noreferrer" className="btn btn-outline">
                       {p.extra.label}
